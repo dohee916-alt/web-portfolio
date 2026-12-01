@@ -89,7 +89,8 @@ if(forest){
   tree.classList.add('project-tree');tree.setAttribute('role','button');tree.setAttribute('tabindex','0');tree.setAttribute('aria-label',p.title);
   const layers=document.createElementNS(svgNS,'g');layers.classList.add('project-tree-layers');
   const custom=Array.isArray(p.treeLayers)&&p.treeLayers.length?p.treeLayers:null;
-  const sources=custom||window.DEFAULT_TREE_PATHS||[];
+  const sources=custom||p.treePaths||window.DEFAULT_TREE_PATHS||[];
+  if(!custom&&p.treeTrunk){const trunk=document.createElementNS(svgNS,'path');trunk.setAttribute('d',p.treeTrunk);trunk.setAttribute('fill','#183a29');layers.append(trunk)}
   sources.forEach((source,j)=>{
    const layer=document.createElementNS(svgNS,custom?'image':'path');
    if(custom){layer.setAttribute('href',source);layer.setAttribute('width','192');layer.setAttribute('height','362');layer.setAttribute('preserveAspectRatio','xMidYMid meet')}
