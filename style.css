@@ -725,3 +725,5 @@ header #fold:not(.mobile-fold) svg,header #foldEdge svg{visibility:hidden}
 }
 /* Anchor to the actual leaf tip (532,52) in its 540x300 viewBox. */
 #contactDialog #contactLeafSurface #contactClose{right:0;top:calc(17.33% - 36px);transform:translateX(2px)}
+
+@media(max-width:700px){header{padding-top:14px;padding-bottom:14px;height:48px;box-sizing:border-box;align-items:center;line-height:normal}}
