@@ -426,16 +426,13 @@ function drawSheet(obj,p,m,i){const {card,strips}=obj;card.style.width=m.w+'px';
 
 }
 const FALL_STAGGER=Math.min(.12,.84/Math.max(1,N-1)),FALL_DURATION=.68,DOWN_END=(N-1)*FALL_STAGGER+FALL_DURATION,LAUNCH_START=DOWN_END+.10,LAUNCH_END=LAUNCH_START+1.35;
-function frame(now){const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05),playDt=Math.min(elapsed,.15);last=now;const m=measure();if(phase==='explore'&&!drag&&Math.abs(velocity)>.015){target=clamp(target+velocity*dt,-1,N-1);velocity*=Math.exp(-dt*4.8);if(Math.abs(velocity)<.18||(target===-1&&velocity<0)||(target===N-1&&velocity>0)){velocity=0;target=Math.round(target)}}if(phase==='explore'&&wheelAt){
+function settleTarget(v){const n=Math.round(v);return Math.abs(n-v)<.24?n:v}
+function frame(now){const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05),playDt=Math.min(elapsed,.15);last=now;const m=measure();if(phase==='explore'&&!drag&&Math.abs(velocity)>.015){target=clamp(target+velocity*dt,-1,N-1);velocity*=Math.exp(-dt*8);if(Math.abs(velocity)<.18||(target===-1&&velocity<0)||(target===N-1&&velocity>0)){velocity=0;target=settleTarget(target)}}if(phase==='explore'&&wheelAt){
  const idle=now-wheelAt;
  if(idle>150){
-  // Choose the final snap once, before the remaining visual travel. Never coast then correct backwards.
-  const predicted=clamp(target+scrollSpeed/9,-1,N-1);
-  const nearest=Math.round(predicted);
-  const destination=wheelDirection>0?Math.max(nearest,Math.ceil(focus-.001)):Math.min(nearest,Math.floor(focus+.001));
-  target=clamp(destination,-1,N-1);wheelAt=0;scrollSpeed=0;wheelDirection=0;
+  target=settleTarget(target);wheelAt=0;scrollSpeed=0;wheelDirection=0;
  }
-}focus=mix(focus,target,1-Math.exp(-dt*(drag?35:wheelAt?26:10)));if(Math.abs(focus-target)<.001)focus=target;
+}focus=mix(focus,target,1-Math.exp(-dt*(drag?35:22)));if(Math.abs(focus-target)<.001)focus=target;
  if(phase==='animation'){
   if(returning){unfold=Math.max(0,unfold-dt/LAUNCH_END)}
   else{unfold=Math.min(1,unfold+playDt/(LAUNCH_END*1.5));unfoldTarget=1}
@@ -861,16 +858,10 @@ scene.addEventListener('wheel',e=>{
   if(!delta)return;
   const direction=Math.sign(delta);
   const fresh=!wheelAt||gap>190;
-  if(fresh){scrollSpeed=0;velocity=0;target=focus}
+  if(fresh){scrollSpeed=0;velocity=0;}
   if(wheelDirection&&direction!==wheelDirection){target=focus;scrollSpeed=0}
   wheelDirection=direction;
-  // Unrestricted continuous travel; low-amplitude events remain precise.
-  const magnitude=Math.abs(delta),gain=mix(.85,1.15,ease(clamp((magnitude-10)/100)));
-  const units=direction*Math.min(2.2,magnitude/105*gain);
-  const eventSpeed=units*1000/Math.max(16,Math.min(190,gap));
-  // Native trackpad momentum is already in the event stream. Only a small residual coast is added.
-  const residual=clamp(eventSpeed*.18,-4.5,4.5);
-  scrollSpeed=fresh?0:mix(scrollSpeed,residual,.55);
+  const units=clamp(delta/160,-1.5,1.5);
   wheelAt=now;target=clamp(target+units,-1,N-1);
  }else navigate(clamp(delta/105,-1.5,1.5),'y');
 },{passive:false});
@@ -879,7 +870,7 @@ scene.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'&&(phase==='intro'||phase==='animation'))return;
  if(phase==='intro'&&e.pointerType==='pen'&&e.isPrimary!==false){e.preventDefault();start();return}
  if(returning||!['intro','explore'].includes(phase)||e.target.closest('#nav')||e.button!==0)return;
- if(phase==='explore'&&wheelAt){wheelAt=0;scrollSpeed=0;wheelDirection=0;target=focus}
+ if(phase==='explore'){wheelAt=0;scrollSpeed=0;wheelDirection=0;target=focus}
  drag={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,axis:null,lastY:e.clientY,startTarget:target,touch:e.pointerType==='touch'};velocity=0;lastDragX=e.clientX;lastDragT=performance.now();
 });
 window.addEventListener('pointermove',e=>{
@@ -888,7 +879,7 @@ window.addEventListener('pointermove',e=>{
  if(!drag.axis||launchLocked||returning)return;
  const now=performance.now(),m=measure();
  if(drag.axis==='y'&&(mobile()||phase!=='explore'))navigate(-(e.clientY-drag.lastY)/(m.viewportH*.16),'y');
- if(drag.axis==='x'&&phase==='explore'){gate=false;const delta=-(e.clientX-lastDragX)/(drag.touch?clamp(m.trackStep*.52,24,58):Math.max(24,m.trackStep));navigate(delta,'x');const v=delta*1000/Math.max(8,now-lastDragT);velocity=clamp(mix(velocity,v,.65),drag.touch?-30:-5,drag.touch?30:5)}
+ if(drag.axis==='x'&&phase==='explore'){gate=false;const delta=-(e.clientX-lastDragX)/(Math.max(48,m.trackStep));navigate(delta,'x');const v=delta*1000/Math.max(8,now-lastDragT);velocity=clamp(mix(velocity,v,.65),drag.touch?-8:-5,drag.touch?8:5)}
  drag.lastY=e.clientY;lastDragX=e.clientX;lastDragT=now;
 });
 function endDrag(e){
@@ -901,9 +892,7 @@ function endDrag(e){
    const dx=lastDragX-drag.x;
    if(drag.touch&&Math.abs(velocity)>1.8){coast=true;wheelAt=0}
    else{
-    let snap=Math.round(target+clamp(velocity*.12,-1,1));
-    if(Math.abs(dx)>=12&&snap===Math.round(drag.startTarget))snap=Math.round(drag.startTarget)-Math.sign(dx);
-    target=clamp(snap,-1,N-1);
+    target=clamp(settleTarget(target),-1,N-1);
    }
   }
  }
