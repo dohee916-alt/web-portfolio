@@ -1,0 +1,46 @@
+name: Replace EChORD stakeholder page
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/replace-echord-03.yml']
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify replacement
+        run: |
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/9a10b1ce-cae6-47da-abd3-823d093b1a91.png' -o /tmp/echord03.png
+          test "$(wc -c < /tmp/echord03.png)" -eq 5261667
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image, ImageChops
+          with Image.open('/tmp/echord03.png') as im:
+              assert im.size == (3840,2160), im.size
+              im=im.convert('RGB')
+              im.save('assets/final/echord/3.webp',lossless=True,method=6)
+              with Image.open('assets/final/echord/3.webp') as out:
+                  assert ImageChops.difference(im,out.convert('RGB')).getbbox() is None
+          PY
+      - name: Commit single replacement and refresh cache
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('projects.js')
+          s=p.read_text()
+          old='./assets/final/echord/3.webp?v=final-20261203'
+          assert old in s
+          p.write_text(s.replace(old,'./assets/final/echord/3.webp?v=stakeholder-revised-20261203'))
+          p=Path('index.html')
+          s=p.read_text()
+          import re
+          p.write_text(re.sub(r'projects\.js\?v=[^"]+', 'projects.js?v=stakeholder-revised-20261203',s))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/final/echord/3.webp projects.js index.html
+          git diff --cached --quiet || git commit -m "Replace EChORD stakeholder research page only"
+          git pull --rebase origin main
+          git push origin main
