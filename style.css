@@ -728,5 +728,3 @@ header #fold:not(.mobile-fold) svg,header #foldEdge svg{visibility:hidden}
 
 @media(max-width:700px){header{padding-top:14px;padding-bottom:14px;height:48px;box-sizing:border-box;align-items:center;line-height:normal}}
 
-/* Individual growth branches: retain the original layered reveal with visible separation. */
-#scene[data-phase=intro]:not(.tree-route) #introForest .project-tree:is(:hover,:focus-visible,.tree-preview) .tree-layer{transform:translateY(var(--branch-lift,0px)) scaleX(var(--depth-width,1));fill:#719a7b;opacity:.8;transition-delay:var(--layer-delay)}
