@@ -1,0 +1,46 @@
+name: Replace PRESCRIBED Web Interaction page
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/replace-prescribed-05.yml']
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify selected final frame
+        run: |
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/4e228ec7-f3af-40fe-b02b-df4e29192ff7.png' -o /tmp/prescribed05.png
+          test "$(wc -c < /tmp/prescribed05.png)" -eq 4833586
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image, ImageChops
+          with Image.open('/tmp/prescribed05.png') as im:
+              assert im.size == (3840,2160), im.size
+              im=im.convert('RGB')
+              im.save('assets/final/prescribed/5.webp',lossless=True,method=6)
+              with Image.open('assets/final/prescribed/5.webp') as out:
+                  assert ImageChops.difference(im,out.convert('RGB')).getbbox() is None
+          PY
+      - name: Commit single replacement and refresh cache
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('projects.js')
+          s=p.read_text()
+          s,n=re.subn(r'\./assets/final/prescribed/5\.webp(?:\?[^"]*)?', './assets/final/prescribed/5.webp?v=web-interaction-revised-20261203',s)
+          assert n==1,n
+          p.write_text(s)
+          p=Path('index.html')
+          s=p.read_text()
+          p.write_text(re.sub(r'projects\.js\?v=[^"]+', 'projects.js?v=web-interaction-revised-20261203',s))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/final/prescribed/5.webp projects.js index.html
+          git diff --cached --quiet || git commit -m "Replace PRESCRIBED Web Interaction page only"
+          git pull --rebase origin main
+          git push origin main
