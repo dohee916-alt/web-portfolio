@@ -186,7 +186,7 @@ if(forest){
    const p=portrait[slot]||fallback,l=landscape[slot]||fallback;
    const height=Math.min(H*mix(p.h,l.h,t),W*mix(.35,.29,t)*362/192);
    const scale=height/362,half=height*96/362+height*.025;
-   const x=clamp(W*mix(p.x,l.x,t),half+8,W-half-8),y=H*mix(p.y,l.y,t);
+   const x=clamp(W*mix(p.x,l.x,t),half+8,W-half-8),y=H*(mix(p.y,l.y,t)-(forestProjects[i]?.id==='personal-history'?.065:0));
    tree.setAttribute('transform','translate('+x+' '+y+') scale('+scale+') translate(-96 -362)');
    tree.dataset.baseX=String(x);tree.dataset.baseY=String(y);tree.dataset.treeX=String(x);tree.dataset.treeY=String(y);tree.dataset.treeScale=String(scale);tree.querySelectorAll('.fallen-fruits image').forEach(img=>sizeCone(img,scale));
    tree.style.setProperty('--tree-opacity',String(mix(p.alpha,l.alpha,t)));tree.style.setProperty('--label-size',String(11/scale)+'px');
