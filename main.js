@@ -345,7 +345,12 @@ function drawCentralLeaf(s,m){
   ctx.save();shape([bl,tl,tr,br]);ctx.clip();ctx.transform(ax,ay,bx,by,cx,cy);
   ctx.translate(0,(j+.5)*stripH);ctx.scale(scale,scale);ctx.translate(-200,-558);
   ctx.globalAlpha=p.opacity*reveal;
-  {const g=ctx.createLinearGradient(0,19,0,558);g.addColorStop(0,'rgba(32,58,40,.12)');g.addColorStop(.55,'rgba(32,58,40,.35)');g.addColorStop(.78,'rgba(32,58,40,.9)');g.addColorStop(1,'#203a28');ctx.fillStyle=g;ctx.fill(new Path2D('M199.1 19 Q202.8 282 205 541 L212 558 H188 L195 541 Q197.2 282 200.9 19Z'));}
+  // Exact Tree Studio trunk geometry and growth gradient (trunkHeight=542).
+  ctx.save();ctx.translate(0,-9);
+  const g=ctx.createLinearGradient(0,25,0,567);
+  const stop=Math.max(0,Math.min(1,(386-.66*36-25)/542));
+  g.addColorStop(0,'rgba(32,58,40,.22)');g.addColorStop(stop,'#203a28');g.addColorStop(1,'#203a28');
+  ctx.fillStyle=g;ctx.fill(new Path2D('M200 25 Q202 286.5 207 548 L213 567 H187 L193 548 Q198 286.5 200 25Z'));ctx.restore();
   ctx.fillStyle='#203a28';ctx.fill(leaf);ctx.restore();
  }
 }
