@@ -8,7 +8,7 @@ const mobile=()=>matchMedia('(pointer:coarse), (max-width:600px)').matches;
 const forestCompact=(W,H)=>Math.max(ease(clamp((980-W)/340)),ease(clamp((1.28-W/Math.max(1,H))/.48)));
 const introPaperWidth=(W,H)=>Math.min(185,W*.43);
 function sizeCone(img,s){const w=Math.max(12,8.5/Math.max(.12,s||.5)),h=w*1.6;img.setAttribute('x',String(-w/2));img.setAttribute('y',String(-h/2));img.setAttribute('width',String(w));img.setAttribute('height',String(h))}
-let growthStart=null,growthActive=false,growthFade=0,growthElapsed=0;const growthStep=650;let treeReturn=null,treeOpening=false,homeRevealAt=-Infinity;let phase='intro',startAt=0,focus=Math.floor((N-1)/2),target=focus,hover=false,drag=null,blockClick=0,selected=-1,openedAt=0,closingAt=0,last=performance.now(),lift=[], poses=[];
+let treeReturn=null,treeOpening=false,homeRevealAt=-Infinity;let phase='intro',startAt=0,focus=Math.floor((N-1)/2),target=focus,hover=false,drag=null,blockClick=0,selected=-1,openedAt=0,closingAt=0,last=performance.now(),lift=[], poses=[];
 const cards=[],anchors=[],visited=new Set(),svg=$('curve'),path=svg.querySelector('path');
 const svgNS='http://www.w3.org/2000/svg',futurePath=document.createElementNS(svgNS,'path'),futureText=document.createElementNS(svgNS,'text'),futureLabelPath=document.createElementNS(svgNS,'path'),futureTextPath=document.createElementNS(svgNS,'textPath');
 futurePath.setAttribute('fill','none');futurePath.setAttribute('stroke-dasharray','4 7');futurePath.setAttribute('stroke-linecap','round');futurePath.setAttribute('id','futureTrack');futureText.setAttribute('id','futureMessage');futureText.setAttribute('text-anchor','middle');futureText.setAttribute('stroke','none');futureText.setAttribute('fill','#f4eedc');futureLabelPath.setAttribute('id','futureLabelCurve');futureLabelPath.setAttribute('fill','none');futureLabelPath.setAttribute('stroke','none');futureLabelPath.setAttribute('aria-hidden','true');futureTextPath.setAttribute('href','#futureLabelCurve');futureTextPath.setAttribute('startOffset','54%');futureTextPath.textContent=window.FOLION_UI?.more||'More to Unfold';if(window.FOLION_UI){futureText.style.fontFamily=window.FOLION_UI.font;futureText.setAttribute('lang',window.FOLION_UI.lang)};futureText.append(futureTextPath);svg.append(futurePath,futureLabelPath,futureText);
@@ -333,7 +333,7 @@ const centralLeaves=["M196.94 513.47 L189.15 516.11 L176.84 518.90 L164.91 521.2
 function drawCentralLeaf(s,m){
  const rank=centralOrder.indexOf(items[s.i]?.title),leaf=centralLeaves[rank];if(!leaf)return;
  const {p,L,R}=s;
- const reveal=growthActive?1-growthFade:1;if(reveal<=0)return;
+ const reveal=1;
  const scale=m.w/368,rows=L.length-1;
  // Paint the same artwork in paper-local coordinates, including every bent strip.
  for(let j=0;j<rows;j++){
@@ -364,20 +364,6 @@ function opticalRender(m){
    ctx.fillStyle=g;const contact=p.growthContact;ctx.shadowColor=contact===undefined?'rgba(49,65,60,.09)':'rgba(25,48,34,'+mix(.20,.09,ease(contact))+')';ctx.shadowBlur=contact===undefined?8:mix(24,8,ease(contact));ctx.shadowOffsetY=contact===undefined?4:mix(13,4,ease(contact));ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
    ctx.save();sheetPath(s);ctx.clip();ctx.globalAlpha=p.opacity*(phase==='intro'?.12:.4);ctx.fillStyle=paperGrain;ctx.fillRect(0,-m.topInset,m.W,m.viewportH);ctx.restore();
    // Let the translucent paper fill define its silhouette, without a drawn outline.
-   if(growthActive&&phase==='intro'){
-    const rank=s.i,words=['PORTFOLIO','ORTFOLIO','RTFOLIO','TFOLIO','FOLIO','FOLI:','FOLI:O','FOLI:ON'],five=['PORTFOLIO','RTFOLIO','FOLIO','FOLI:O','FOLI:ON'],word=forestProjects.length===5?five[rank]:words[Math.round(rank*7/Math.max(1,N-1))];
-    if(word){
-     // Map the lettering from the paper's own local coordinate system onto its projected surface.
-     const bl=L[0],br=R[0],tl=L[L.length-1],tr=R[R.length-1];
-     const cx=(bl[0]+br[0]+tl[0]+tr[0])/4,cy=(bl[1]+br[1]+tl[1]+tr[1])/4;
-     const ax=(br[0]-bl[0]+tr[0]-tl[0])/(2*m.w),ay=(br[1]-bl[1]+tr[1]-tl[1])/(2*m.w);
-     const bx=(bl[0]-tl[0]+br[0]-tr[0])/(2*m.h),by=(bl[1]-tl[1]+br[1]-tr[1])/(2*m.h);
-     ctx.save();sheetPath(s);ctx.clip();ctx.transform(ax,ay,bx,by,cx,cy);
-     ctx.font='400 '+Math.max(13,m.w*.105)+'px Maru Buri, serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#315d44';
-     const core=-ctx.measureText('FOLI:ON').width/2,prefix=word.slice(0,word.indexOf('FOLI')),x=core-ctx.measureText(prefix).width;
-     ctx.globalAlpha=p.opacity*growthFade;ctx.fillText(word,x,0);ctx.restore();
-    }
-   }
    drawCentralLeaf(s,m);
    ctx.restore()
  }
@@ -476,8 +462,7 @@ function drawSheet(obj,p,m,i){const {card,strips}=obj;card.style.width=m.w+'px';
 const FALL_STAGGER=Math.min(.12,.84/Math.max(1,N-1)),FALL_DURATION=.68,DOWN_END=(N-1)*FALL_STAGGER+FALL_DURATION,LAUNCH_START=DOWN_END+.10,LAUNCH_END=LAUNCH_START+1.35;
 function settleTarget(v){const n=Math.round(v);return Math.abs(n-v)<.24?n:v}
 function frame(now){
- if(growthStart===null&&phase==='intro'&&!reduced){growthStart=now;growthActive=true;scene.classList.add('growth-intro');}const growthCount=Math.max(1,forestProjects.length);growthElapsed=growthStart===null?Infinity:now-growthStart;const growthEnd=(N-1)*growthStep+960+650;growthFade=growthActive?1-ease(clamp((growthElapsed-((N-1)*growthStep+960))/650)):0;if(growthActive&&(growthElapsed>=growthEnd||phase!=='intro')){growthActive=false;growthFade=0;scene.classList.remove('growth-intro');forest.querySelectorAll('.tree-layer,.tree-label,.fallen-fruits').forEach(el=>el.style.removeProperty('opacity'));$('stillGrowing').style.removeProperty('opacity');}if(growthActive){blockClick=now+100;forest.querySelectorAll('.project-tree').forEach((tree,i)=>{const layers=[...tree.querySelectorAll('.tree-layer')];layers.forEach((el,j)=>{el.style.opacity=String(.78*ease(clamp((growthElapsed-i*growthStep-j*growthStep/Math.max(1,layers.length))/240)))});tree.querySelectorAll('.fallen-fruits').forEach(el=>el.style.opacity='0')});forest.querySelectorAll('.tree-label').forEach((el,i)=>el.style.opacity=String(ease(clamp((growthElapsed-i*growthStep-350)/300))));$('stillGrowing').style.opacity=String(ease(clamp((growthElapsed-((N-1)*growthStep+960))/450)));}
-const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05),playDt=Math.min(elapsed,.15);last=now;const m=measure();if(phase==='explore'&&!drag&&Math.abs(velocity)>.015){target=clamp(target+velocity*dt,-1,N-1);velocity*=Math.exp(-dt*8);if(Math.abs(velocity)<.18||(target===-1&&velocity<0)||(target===N-1&&velocity>0)){velocity=0;target=settleTarget(target)}}if(phase==='explore'&&wheelAt){
+ const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05),playDt=Math.min(elapsed,.15);last=now;const m=measure();if(phase==='explore'&&!drag&&Math.abs(velocity)>.015){target=clamp(target+velocity*dt,-1,N-1);velocity*=Math.exp(-dt*8);if(Math.abs(velocity)<.18||(target===-1&&velocity<0)||(target===N-1&&velocity>0)){velocity=0;target=settleTarget(target)}}if(phase==='explore'&&wheelAt){
  const idle=now-wheelAt;
  if(idle>150){
   target=settleTarget(target);wheelAt=0;scrollSpeed=0;wheelDirection=0;
@@ -529,18 +514,6 @@ const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05),playDt=Math.m
    }
   }
   if(treeReturn){p.opacity=0;}else if(phase==='intro'){p.opacity*=ease(clamp((now-homeRevealAt)/650));}
-  if(growthActive&&phase==='intro'){
-   const rank=i,t=clamp((growthElapsed-rank*growthStep)/960),u=1-t,v=1-(1-t)**3,remain=1-v,side=rank%2?1:-1;
-   // Cubic Bezier approach: one restrained arc, then a long soft contact.
-   p.opacity*=ease(clamp(t/.22));
-   p.x+=side*m.w*(3*u*u*t*.13+u*u*u*.09);
-   p.y-=m.h*(3*u*u*t*.13+u*u*u*.18);
-   p.z+=remain*70;
-   p.ry=side*remain*13;
-   p.rz=side*remain*4;
-   p.scale*=1+remain*.025;
-   p.growthContact=t;
-  }
   poses[i]=p;cards[i].card.classList.toggle('selected',selected===i&&phase!=='explore');drawSheet(cards[i],p,m,i);
   const base=selected===i&&impactAnchor?impactAnchor:anchorAt(i,m);const a=anchors[i];const ax=base.x,ay=base.y;points.push([ax,ay+5]);
   a.style.left=ax+'px';a.style.top=ay+'px';const firstEndpoint=i===0&&phase==='explore'&&focus<-.5;a.querySelectorAll('span,b').forEach(el=>el.style.visibility=m.compact>.55&&Math.abs(i-Math.round(focus))>0&&!firstEndpoint?'hidden':'');a.classList.toggle('first-endpoint',firstEndpoint);const edge=Math.min(ax,m.W-ax);a.style.visibility=edge<(m.compact>.55?-7:20)||ay+m.topInset<45||ay+m.topInset>m.viewportH-24?'hidden':'visible';a.style.setProperty('--edge-fade',String(m.compact>.55?clamp((edge+7)/17):1));a.classList.toggle('active',Math.abs(i-focus)<.5);a.classList.toggle('visited',visited.has(i));a.classList.toggle('picked',selected===i);a.disabled=phase!=='explore';
@@ -619,7 +592,7 @@ function enterTransition(){
  if(phase==='intro'||phase==='explore'){setPhase('animation');cards.forEach(o=>o.card.disabled=true);$('nav').hidden=true}
  scene.classList.remove('intro-card-hover');
 }
-function start(){if(phase!=='intro'||growthActive)return;enterTransition();clearIntroControl();target=focus=returnFocus=-1;autoUnfold=true;unfoldTarget=1;$('hint').textContent=''}
+function start(){if(phase!=='intro')return;enterTransition();clearIntroControl();target=focus=returnFocus=-1;autoUnfold=true;unfoldTarget=1;$('hint').textContent=''}
 function navigate(delta,axis='y'){
  if(returning||phase==='animation')return;
  if(!delta||!['intro','explore'].includes(phase))return;
