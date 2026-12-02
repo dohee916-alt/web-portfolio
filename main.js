@@ -328,7 +328,8 @@ function softenOverlapSeams(m,dpr,w,h){
 }
 // Central growth emblem: actual project foliage, one leaf per translucent sheet.
 const centralOrder=['My Journey','라온이음','Glow-I','EChORD','PRESCRIBED'];
-const centralSpecs=[[1,350,74],[1,286,94],[1,244,86],[1,180,80],[5,130,86]];
+// Use the studio coordinate system directly: 400 x 600, no extra foliage squash.
+const centralSpecs=[[1,350,74,478],[1,286,94,451],[1,244,86,424],[1,180,80,397],[5,130,86,370]];
 const centralLeaves=centralOrder.map((title,i)=>{
  const item=items.find(p=>p.title===title),spec=centralSpecs[i],src=item?.treeLayers?.[spec[0]];
  if(!src)return null;
@@ -336,7 +337,7 @@ const centralLeaves=centralOrder.map((title,i)=>{
   const doc=new DOMParser().parseFromString(decodeURIComponent(src.slice(src.indexOf(',')+1)),'image/svg+xml');
   const d=doc.querySelector('path[data-layer]').getAttribute('d'),nums=d.match(/-?\d+(?:\.\d+)?/g).map(Number);
   const xs=nums.filter((_,j)=>j%2===0),ys=nums.filter((_,j)=>j%2===1),top=Math.min(...ys);
-  return {path:new Path2D(d),sx:spec[1]/(Math.max(...xs)-Math.min(...xs)),sy:spec[2]/(Math.max(...ys)-top),top};
+  return {path:new Path2D(d),sx:spec[1]/(Math.max(...xs)-Math.min(...xs)),sy:spec[2]/(Math.max(...ys)-top),top,y:spec[3]};
  }catch(e){return null}
 });
 function drawCentralLeaf(s,m){
@@ -347,10 +348,12 @@ function drawCentralLeaf(s,m){
  const bx=(bl[0]-tl[0]+br[0]-tr[0])/(2*m.h),by=(bl[1]-tl[1]+br[1]-tr[1])/(2*m.h);
  const reveal=growthActive?1-growthFade:1;if(reveal<=0)return;
  ctx.save();sheetPath(s);ctx.clip();ctx.transform(ax,ay,bx,by,cx,cy);
- const scale=Math.min(m.w*.72/400,m.h*.82/660);
- ctx.scale(scale,scale);ctx.translate(-200,-330);ctx.globalAlpha=p.opacity*reveal;ctx.fillStyle='#203a28';
- if(rank===0){const g=ctx.createLinearGradient(0,20,0,640);g.addColorStop(0,'rgba(32,58,40,.04)');g.addColorStop(.72,'rgba(32,58,40,.35)');g.addColorStop(.82,'#203a28');ctx.fillStyle=g;ctx.fill(new Path2D('M200 20 Q201 320 204 610 L208 640 H192 L196 610 Q199 320 200 20Z'));}
- ctx.fillStyle='#203a28';ctx.translate(200,592-rank*27);ctx.scale(leaf.sx,leaf.sy*.32);ctx.translate(-200,-leaf.top);ctx.fill(leaf.path);ctx.restore();
+ const scale=m.w/400;
+ // The studio's root at y=567 touches the bottom edge of the actual sheet.
+ ctx.translate(0,m.h/2);ctx.scale(scale,scale);ctx.translate(-200,-567);
+ ctx.globalAlpha=p.opacity*reveal;ctx.fillStyle='#203a28';
+ if(rank===0){const g=ctx.createLinearGradient(0,25,0,567);g.addColorStop(0,'rgba(32,58,40,.22)');g.addColorStop(.65,'#203a28');g.addColorStop(1,'#203a28');ctx.fillStyle=g;ctx.fill(new Path2D('M200 25 Q202 286.5 207 548 L213 567 H187 L193 548 Q198 286.5 200 25Z'));}
+ ctx.fillStyle='#203a28';ctx.translate(200,leaf.y);ctx.scale(leaf.sx,leaf.sy);ctx.translate(-200,-leaf.top);ctx.fill(leaf.path);ctx.restore();
 }
 function opticalRender(m){
  // Render on the entire scene, not just the lower world layout box.
