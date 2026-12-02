@@ -91,9 +91,18 @@ if(forest){
   const custom=Array.isArray(p.treeLayers)&&p.treeLayers.length?p.treeLayers:null;
   const sources=custom||window.DEFAULT_TREE_PATHS||[];
   sources.forEach((source,j)=>{
-   const layer=document.createElementNS(svgNS,custom?'image':'path');
-   if(custom){layer.setAttribute('href',source);layer.setAttribute('width','192');layer.setAttribute('height','362');layer.setAttribute('preserveAspectRatio','xMidYMax meet')}
-   else{layer.setAttribute('d',source);layer.setAttribute('fill','#183a29')}
+   const layer=document.createElementNS(svgNS,custom?'g':'path');
+   if(custom){
+    const doc=new DOMParser().parseFromString(decodeURIComponent(source.slice(source.indexOf(',')+1)),'image/svg+xml');
+    const inner=document.createElementNS(svgNS,'g');inner.setAttribute('transform','translate(0 74) scale(.48)');
+    for(const node of doc.documentElement.children){
+     const copy=document.importNode(node,true);
+     if(copy.tagName.toLowerCase()==='defs'){const gradient=copy.querySelector('linearGradient');if(gradient)gradient.id='growthTrunk-'+i+'-'+j}
+     if(copy.tagName.toLowerCase()==='path'){if(copy.getAttribute('fill')==='url(#growthTrunk)')copy.setAttribute('fill','url(#growthTrunk-'+i+'-'+j+')');else copy.removeAttribute('fill')}
+     inner.append(copy);
+    }
+    layer.setAttribute('fill','#183a29');layer.append(inner);
+   }else{layer.setAttribute('d',source);layer.setAttribute('fill','#183a29')}
    layer.classList.add('tree-layer');const depth=sources.length>1?j/(sources.length-1):0;layer.style.setProperty('--depth-width',String(1-.10*depth));layer.style.setProperty('--open-width',String(1-.40*depth));layer.style.setProperty('--layer-delay',(j*24)+'ms');layers.append(layer);
   });
   const label=document.createElementNS(svgNS,'text');label.classList.add('tree-label');label.setAttribute('x','98');label.setAttribute('y','384');label.setAttribute('text-anchor','middle');label.textContent=p.title;
