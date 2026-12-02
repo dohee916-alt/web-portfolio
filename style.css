@@ -298,7 +298,7 @@ body,button,input,select,textarea,svg text{font-family:'Maru Buri',serif}
 
 
 /* Independent contact: same ivory typography, a small botanical interaction. */
-header #contactOpen{margin-left:auto;color:var(--gallery-ivory,#f4eedc);font-size:10px;font-weight:400;letter-spacing:.04em;padding:6px 0;touch-action:manipulation}
+header #contactOpen{margin-left:auto;color:var(--gallery-ivory,#f4eedc);font-size:12px;font-weight:400;letter-spacing:.04em;padding:6px 0;touch-action:manipulation}
 header #contactOpen:hover{text-decoration:underline;text-underline-offset:5px}
 #contactSeed{position:absolute;z-index:500;transform:translateX(-100%);display:flex;align-items:center;gap:7px;padding:6px 0 6px 8px;color:var(--gallery-ivory,#f4eedc);font-size:11px;font-weight:400;cursor:pointer;touch-action:manipulation}
 #contactSeed[hidden]{display:none}
@@ -732,3 +732,5 @@ header #fold:not(.mobile-fold) svg,header #foldEdge svg{visibility:hidden}
 #introForest .tree-layer{color:#183a29;transition:transform .55s cubic-bezier(.22,.65,.3,1),opacity .35s,fill .35s,color .35s}
 #scene[data-phase=intro]:not(.tree-route) #introForest .project-tree:is(:hover,:focus-visible,.tree-preview) .tree-layer,#introForest .tree-chosen .tree-layer{color:#719a7b}
 #scene[data-phase=closing].tree-route #introForest .tree-chosen .tree-layer{color:#183a29}
+
+@media(max-width:700px){header #contactOpen{font-size:10px}}
