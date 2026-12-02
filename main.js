@@ -345,7 +345,7 @@ function drawCentralLeaf(s,m){
   ctx.save();shape([bl,tl,tr,br]);ctx.clip();ctx.transform(ax,ay,bx,by,cx,cy);
   ctx.translate(0,(j+.5)*stripH);ctx.scale(scale,scale);ctx.translate(-200,-558);
   ctx.globalAlpha=p.opacity*reveal;
-  {const g=ctx.createLinearGradient(0,19,0,558);g.addColorStop(0,'rgba(32,58,40,.03)');g.addColorStop(.55,'rgba(32,58,40,.14)');g.addColorStop(.85,'rgba(32,58,40,.60)');g.addColorStop(1,'rgba(32,58,40,.76)');ctx.fillStyle=g;ctx.fill(new Path2D('M200 19 C200.6 210 201.5 420 203.2 558 H196.8 C198.5 420 199.4 210 200 19Z'));}
+  {const g=ctx.createLinearGradient(0,19,0,558);g.addColorStop(0,'rgba(32,58,40,.12)');g.addColorStop(.55,'rgba(32,58,40,.35)');g.addColorStop(.78,'rgba(32,58,40,.9)');g.addColorStop(1,'#203a28');ctx.fillStyle=g;ctx.fill(new Path2D('M199.1 19 Q202.8 282 205 541 L212 558 H188 L195 541 Q197.2 282 200.9 19Z'));}
   ctx.fillStyle='#203a28';ctx.fill(leaf);ctx.restore();
  }
 }
