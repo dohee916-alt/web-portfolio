@@ -306,7 +306,7 @@ function softenOverlapSeams(m,dpr,w,h){
  const mask=seamMaskCtx;
  mask.setTransform(1,0,0,1,0,0);mask.clearRect(0,0,mw,mh);mask.setTransform(1,0,0,1,0,m.topInset);
  const trace=poly=>{mask.beginPath();poly.forEach((p,i)=>i?mask.lineTo(p[0],p[1]):mask.moveTo(p[0],p[1]));mask.closePath()};
- mask.strokeStyle='#fff';mask.lineWidth=8;mask.lineJoin='round';mask.lineCap='round';
+ mask.strokeStyle='#fff';mask.lineWidth=2.5;mask.lineJoin='round';mask.lineCap='round';
  bounds.forEach((a,i)=>{
   if(!pairs[i].length)return;
   mask.save();trace(a.s.poly);mask.clip();
@@ -314,9 +314,9 @@ function softenOverlapSeams(m,dpr,w,h){
   mask.restore();
  });
  // Feather the mask itself, so the blur strength fades smoothly to zero.
- diffuseCanvas(seamFeatherCtx,seamMask,2.5,mw,mh);
+ diffuseCanvas(seamFeatherCtx,seamMask,.85,mw,mh);
  seamSourceCtx.setTransform(1,0,0,1,0,0);seamSourceCtx.clearRect(0,0,w,h);seamSourceCtx.drawImage(surface,0,0);
- diffuseCanvas(seamBlurCtx,seamSource,1.8*dpr,w,h);
+ diffuseCanvas(seamBlurCtx,seamSource,.75*dpr,w,h);
  seamBlurCtx.globalCompositeOperation='destination-in';seamBlurCtx.drawImage(seamFeather,0,0,w,h);
  seamBlurCtx.globalCompositeOperation='source-over';
  // Premultiplied-alpha interpolation: original*(1-mask) + blur*mask.
@@ -345,7 +345,7 @@ function drawCentralLeaf(s,m){
   ctx.save();shape([bl,tl,tr,br]);ctx.clip();ctx.transform(ax,ay,bx,by,cx,cy);
   ctx.translate(0,(j+.5)*stripH);ctx.scale(scale,scale);ctx.translate(-200,-558);
   ctx.globalAlpha=p.opacity*reveal;
-  {const g=ctx.createLinearGradient(0,19,0,558);g.addColorStop(0,'rgba(32,58,40,.03)');g.addColorStop(.55,'rgba(32,58,40,.08)');g.addColorStop(.78,'rgba(32,58,40,.70)');g.addColorStop(1,'#203a28');ctx.fillStyle=g;ctx.fill(new Path2D('M200 19 Q201.2 282 203 541 L207.2 558 H192.8 L197 541 Q198.8 282 200 19Z'));}
+  {const g=ctx.createLinearGradient(0,19,0,558);g.addColorStop(0,'rgba(32,58,40,.03)');g.addColorStop(.55,'rgba(32,58,40,.14)');g.addColorStop(.85,'rgba(32,58,40,.60)');g.addColorStop(1,'rgba(32,58,40,.76)');ctx.fillStyle=g;ctx.fill(new Path2D('M200 19 C200.6 210 201.5 420 203.2 558 H196.8 C198.5 420 199.4 210 200 19Z'));}
   ctx.fillStyle='#203a28';ctx.fill(leaf);ctx.restore();
  }
 }
@@ -361,16 +361,16 @@ function opticalRender(m){
   ctx.save();ctx.globalAlpha=p.opacity;sheetPath(s);
    // One warm tracing-paper material in every view. Natural source-over overlap.
    const g=ctx.createLinearGradient(L[0][0],L[0][1],R[R.length-1][0],R[R.length-1][1]);
-   g.addColorStop(0,'rgba(244,238,220,.32)');
-   g.addColorStop(.48,'rgba(244,238,220,.28)');
-   g.addColorStop(1,'rgba(244,238,220,.31)');
+   g.addColorStop(0,'rgba(253,252,245,.42)');
+   g.addColorStop(.48,'rgba(247,248,240,.34)');
+   g.addColorStop(1,'rgba(250,250,242,.39)');
    ctx.fillStyle=g;ctx.shadowColor='rgba(24,46,34,.045)';ctx.shadowBlur=2;ctx.shadowOffsetY=1;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
    ctx.save();sheetPath(s);ctx.clip();ctx.globalAlpha=p.opacity*.055;ctx.fillStyle=paperGrain;ctx.fillRect(0,-m.topInset,m.W,m.viewportH);ctx.restore();
-   if(L.length===2){sheetPath(s);ctx.globalAlpha=p.opacity;ctx.strokeStyle='rgba(244,238,220,.24)';ctx.lineWidth=.45;ctx.stroke();}
+   
    drawCentralLeaf(s,m);
    ctx.restore()
  }
-
+ if(phase==='explore')softenOverlapSeams(m,dpr,w,h);
 }
 function inside(x,y,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit}return hit}
 function pick(e){const r=root.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(let j=silhouettes.length-1;j>=0;j--){let s=silhouettes[j];if(s.p.opacity>.3&&inside(x,y,s.poly))return s.i}return -1}
