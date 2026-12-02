@@ -326,6 +326,32 @@ function softenOverlapSeams(m,dpr,w,h){
  ctx.globalCompositeOperation='lighter';ctx.drawImage(seamBlur,0,0);
  ctx.restore();
 }
+// Central growth emblem: actual project foliage, one leaf per translucent sheet.
+const centralOrder=['My Journey','라온이음','Glow-I','EChORD','PRESCRIBED'];
+const centralSpecs=[[1,350,74],[1,286,94],[1,244,86],[1,180,80],[5,130,86]];
+const centralLeaves=centralOrder.map((title,i)=>{
+ const item=items.find(p=>p.title===title),spec=centralSpecs[i],src=item?.treeLayers?.[spec[0]];
+ if(!src)return null;
+ try{
+  const doc=new DOMParser().parseFromString(decodeURIComponent(src.slice(src.indexOf(',')+1)),'image/svg+xml');
+  const d=doc.querySelector('path[data-layer]').getAttribute('d'),nums=d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  const xs=nums.filter((_,j)=>j%2===0),ys=nums.filter((_,j)=>j%2===1),top=Math.min(...ys);
+  return {path:new Path2D(d),sx:spec[1]/(Math.max(...xs)-Math.min(...xs)),sy:spec[2]/(Math.max(...ys)-top),top};
+ }catch(e){return null}
+});
+function drawCentralLeaf(s,m){
+ const rank=N-1-s.i,leaf=centralLeaves[rank];if(!leaf)return;
+ const {p,L,R}=s,bl=L[0],br=R[0],tl=L[L.length-1],tr=R[R.length-1];
+ const cx=(bl[0]+br[0]+tl[0]+tr[0])/4,cy=(bl[1]+br[1]+tl[1]+tr[1])/4;
+ const ax=(br[0]-bl[0]+tr[0]-tl[0])/(2*m.w),ay=(br[1]-bl[1]+tr[1]-tl[1])/(2*m.w);
+ const bx=(bl[0]-tl[0]+br[0]-tr[0])/(2*m.h),by=(bl[1]-tl[1]+br[1]-tr[1])/(2*m.h);
+ const reveal=growthActive?1-growthFade:1;if(reveal<=0)return;
+ ctx.save();sheetPath(s);ctx.clip();ctx.transform(ax,ay,bx,by,cx,cy);
+ const scale=Math.min(m.w*.72/400,m.h*.82/660);
+ ctx.scale(scale,scale);ctx.translate(-200,-330);ctx.globalAlpha=p.opacity*reveal;ctx.fillStyle='#203a28';
+ if(rank===0){const g=ctx.createLinearGradient(0,20,0,640);g.addColorStop(0,'rgba(32,58,40,.04)');g.addColorStop(.72,'rgba(32,58,40,.35)');g.addColorStop(.82,'#203a28');ctx.fillStyle=g;ctx.fill(new Path2D('M200 20 Q201 320 204 610 L208 640 H192 L196 610 Q199 320 200 20Z'));}
+ ctx.fillStyle='#203a28';ctx.translate(200,592-rank*27);ctx.scale(leaf.sx,leaf.sy*.32);ctx.translate(-200,-leaf.top);ctx.fill(leaf.path);ctx.restore();
+}
 function opticalRender(m){
  // Render on the entire scene, not just the lower world layout box.
  const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(m.W*dpr),h=Math.round(m.viewportH*dpr);
@@ -355,6 +381,7 @@ function opticalRender(m){
      ctx.globalAlpha=p.opacity*growthFade;ctx.fillText(word,x,0);ctx.restore();
     }
    }
+   if(phase==='intro')drawCentralLeaf(s,m);
    ctx.restore()
  }
  if(phase==='explore')softenOverlapSeams(m,dpr,w,h);
