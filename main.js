@@ -349,7 +349,7 @@ function drawCentralLeaf(s,m){
   ctx.save();ctx.translate(0,-9);
   const g=ctx.createLinearGradient(0,25,0,567);
   const stop=Math.max(0,Math.min(1,(386-.66*36-25)/542));
-  g.addColorStop(0,'rgba(43,64,43,.035)');g.addColorStop(stop*.72,'rgba(43,64,43,.16)');g.addColorStop(stop,'rgba(43,64,43,.82)');g.addColorStop(1,'#2b402b');
+  g.addColorStop(0,'rgba(43,64,43,0)');g.addColorStop(.24,'rgba(43,64,43,.008)');g.addColorStop(stop*.72,'rgba(43,64,43,.055)');g.addColorStop(stop*.90,'rgba(43,64,43,.28)');g.addColorStop(stop,'rgba(43,64,43,.82)');g.addColorStop(1,'#2b402b');
   ctx.fillStyle=g;ctx.fill(new Path2D('M200 25 Q202 286.5 207 548 L213 567 H187 L193 548 Q198 286.5 200 25Z'));ctx.restore();
   ctx.fillStyle='#2b402b';ctx.fill(leaf);ctx.restore();
  }
@@ -369,7 +369,7 @@ function opticalRender(m){
    g.addColorStop(0,'rgba(244,238,220,.32)');
    g.addColorStop(.48,'rgba(244,238,220,.28)');
    g.addColorStop(1,'rgba(244,238,220,.31)');
-   ctx.fillStyle=g;ctx.shadowColor='rgba(24,46,34,.045)';ctx.shadowBlur=2;ctx.shadowOffsetY=1;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+   ctx.fillStyle=g;ctx.shadowColor='rgba(24,46,34,.025)';ctx.shadowBlur=.8;ctx.shadowOffsetY=.4;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
    ctx.save();sheetPath(s);ctx.clip();ctx.globalAlpha=p.opacity*.055;ctx.fillStyle=paperGrain;ctx.fillRect(0,-m.topInset,m.W,m.viewportH);ctx.restore();
    
    drawCentralLeaf(s,m);
@@ -391,7 +391,7 @@ function measure(){
  return {W,H:r.height,w,h:w*(9.5/7),topInset:r.top-s.top,viewportH:V,compact,galleryW,
   trackW:Math.min(W,V*1.6),trackStep:mix(Math.min(W*.84/Math.max(1,Math.min(N-1,7)),galleryW*.70),galleryW*.55,compact)};
 }
-function introPose(i,m){return {x:m.W*.5,y:m.viewportH*.5-m.topInset+m.h*1.15/2,z:-(N-1-i)*Math.min(12,84/Math.max(1,N-1)),ry:0,rz:0,fall:0,opacity:1,scale:1.15}}
+function introPose(i,m){return {x:m.W*.5,y:m.viewportH*.5-m.topInset+m.h*1.15/2,z:-(N-1-i)*Math.min(3,21/Math.max(1,N-1)),ry:0,rz:0,fall:0,opacity:1,scale:1.15}}
 // Reference composition: ascending convex arc, cards hanging below their anchors.
 // A single continuous arc, shared by the entire stack and its timeline.
 // The stack opens onto a shallow continuous curved track.
