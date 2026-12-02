@@ -492,7 +492,7 @@ const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05),playDt=Math.m
    }
   }
   if(treeReturn){p.opacity=0;}else if(phase==='intro'){p.opacity*=ease(clamp((now-homeRevealAt)/650));}
-  if(growthActive&&phase==='intro'){const rank=N-1-i,q=ease(clamp((growthElapsed-rank*growthStep)/680));p.opacity*=q;}
+  if(growthActive&&phase==='intro'){const rank=N-1-i,t=clamp((growthElapsed-rank*growthStep)/720),q=1-Math.pow(1-t,3),settle=1-ease(t);p.opacity*=ease(clamp(t/.48));p.x+=settle*m.w*.045*(rank%2?1:-1);p.y-=settle*m.h*.075;p.z+=settle*36;p.rz=settle*(rank%2?1.8:-1.8);p.scale*=1+.035*settle;}
   poses[i]=p;cards[i].card.classList.toggle('selected',selected===i&&phase!=='explore');drawSheet(cards[i],p,m,i);
   const base=selected===i&&impactAnchor?impactAnchor:anchorAt(i,m);const a=anchors[i];const ax=base.x,ay=base.y;points.push([ax,ay+5]);
   a.style.left=ax+'px';a.style.top=ay+'px';const firstEndpoint=i===0&&phase==='explore'&&focus<-.5;a.querySelectorAll('span,b').forEach(el=>el.style.visibility=m.compact>.55&&Math.abs(i-Math.round(focus))>0&&!firstEndpoint?'hidden':'');a.classList.toggle('first-endpoint',firstEndpoint);const edge=Math.min(ax,m.W-ax);a.style.visibility=edge<(m.compact>.55?-7:20)||ay+m.topInset<45||ay+m.topInset>m.viewportH-24?'hidden':'visible';a.style.setProperty('--edge-fade',String(m.compact>.55?clamp((edge+7)/17):1));a.classList.toggle('active',Math.abs(i-focus)<.5);a.classList.toggle('visited',visited.has(i));a.classList.toggle('picked',selected===i);a.disabled=phase!=='explore';
