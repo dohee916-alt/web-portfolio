@@ -92,7 +92,7 @@ if(forest){
   const sources=custom||window.DEFAULT_TREE_PATHS||[];
   sources.forEach((source,j)=>{
    const layer=document.createElementNS(svgNS,custom?'image':'path');
-   if(custom){layer.setAttribute('href',source);layer.setAttribute('width','192');layer.setAttribute('height','362');layer.setAttribute('preserveAspectRatio','xMidYMid meet')}
+   if(custom){layer.setAttribute('href',source);layer.setAttribute('width','192');layer.setAttribute('height','362');layer.setAttribute('preserveAspectRatio','xMidYMax meet')}
    else{layer.setAttribute('d',source);layer.setAttribute('fill','#183a29')}
    layer.classList.add('tree-layer');const depth=sources.length>1?j/(sources.length-1):0;layer.style.setProperty('--depth-width',String(1-.10*depth));layer.style.setProperty('--open-width',String(1-.40*depth));layer.style.setProperty('--layer-delay',(j*24)+'ms');layers.append(layer);
   });
@@ -169,12 +169,12 @@ if(forest){
   forestSvg.setAttribute('viewBox','0 0 '+W+' '+H);
   // Continuous interpolation between two asymmetric compositions, no breakpoint jump.
   const t=ease(clamp((W/H-.60)/1.05));
-  const portrait=[{x:.19,y:.74,h:.35,alpha:.80},{x:.32,y:.31,h:.22,alpha:.80},{x:.83,y:.51,h:.27,alpha:.80},{x:.73,y:.92,h:.24,alpha:.80}];
-  const landscape=[{x:.14,y:.84,h:.62,alpha:.80},{x:.29,y:.51,h:.35,alpha:.80},{x:.84,y:.64,h:.43,alpha:.80},{x:.72,y:.91,h:.34,alpha:.80}];
+  const portrait=[{x:.20,y:.72,h:.44,alpha:.92},{x:.18,y:.35,h:.32,alpha:.92},{x:.80,y:.37,h:.34,alpha:.92},{x:.83,y:.76,h:.44,alpha:.92},{x:.51,y:.96,h:.24,alpha:.92}];
+  const landscape=[{x:.12,y:.79,h:.70,alpha:.92},{x:.30,y:.46,h:.49,alpha:.92},{x:.85,y:.57,h:.55,alpha:.92},{x:.78,y:.96,h:.48,alpha:.92},{x:.38,y:.99,h:.34,alpha:.92}];
   trees.forEach((tree,i)=>{
    const fallback={x:.09+((i*157)%820)/1000,y:.78+(i%3)*.05,h:.26+(i%4)*.04,alpha:.38};
    const p=portrait[i]||fallback,l=landscape[i]||fallback;
-   const height=Math.min(H*mix(p.h,l.h,t),W*mix(.35,.29,t)*362/192);
+   const height=Math.min(H*mix(p.h,l.h,t),W*mix(.39,.34,t)*362/192);
    const scale=height/362,half=height*96/362+height*.025;
    const x=clamp(W*mix(p.x,l.x,t),half+8,W-half-8),y=H*mix(p.y,l.y,t);
    tree.setAttribute('transform','translate('+x+' '+y+') scale('+scale+') translate(-96 -362)');
