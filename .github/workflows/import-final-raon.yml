@@ -1,0 +1,51 @@
+name: Import final Raon pages
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-final-raon.yml']
+permissions:
+  contents: write
+concurrency:
+  group: final-portfolio-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve and verify final exports
+        run: |
+          mkdir -p /tmp/raon-final assets/final/raon
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/4c5f51d3-9a5f-4499-a1a9-819e70e76ad5.png' -o /tmp/raon-final/1.png
+          test "$(wc -c < /tmp/raon-final/1.png)" -eq 8118775
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/afad3df8-8702-43ad-9f4f-3b73b5632b9b.png' -o /tmp/raon-final/2.png
+          test "$(wc -c < /tmp/raon-final/2.png)" -eq 8164134
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/a6dc67a9-a746-4cc2-875d-a5551f60f712.png' -o /tmp/raon-final/3.png
+          test "$(wc -c < /tmp/raon-final/3.png)" -eq 8510403
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/e5ccad9b-9593-4408-8b8e-fd7f1067fe00.png' -o /tmp/raon-final/4.png
+          test "$(wc -c < /tmp/raon-final/4.png)" -eq 9752602
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/8ded5fb6-b074-4f49-a96d-767f728e2af3.png' -o /tmp/raon-final/5.png
+          test "$(wc -c < /tmp/raon-final/5.png)" -eq 9983111
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/49e1719d-8b09-4716-9c55-3966e5761be8.png' -o /tmp/raon-final/6.png
+          test "$(wc -c < /tmp/raon-final/6.png)" -eq 8507620
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image, ImageChops
+          from pathlib import Path
+          for p in sorted(Path('/tmp/raon-final').glob('*.png')):
+              with Image.open(p) as im:
+                  assert im.size == (3840,2160), (p,im.size)
+                  im=im.convert('RGB')
+                  dest=Path('assets/final/raon')/(p.stem+'.webp')
+                  im.save(dest,lossless=True,method=6)
+                  with Image.open(dest) as out:
+                      assert ImageChops.difference(im,out.convert('RGB')).getbbox() is None
+          PY
+      - name: Commit verified images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/final/raon
+          git diff --cached --quiet || git commit -m "Import final Raon 4K lossless pages"
+          git pull --rebase origin main
+          git push origin main
