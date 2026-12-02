@@ -167,7 +167,7 @@ if(forest){
    const x=best.x,y=best.y+height/2;
    tree.setAttribute('transform','translate('+x+' '+y+') scale('+s+') translate(-96 -362)');
    tree.dataset.treeX=String(x);tree.dataset.treeY=String(y);
-   label.setAttribute('x',String(best.x));label.setAttribute('y',String(best.y));label.setAttribute('dominant-baseline','central');
+   const foliage=[...tree.querySelectorAll('[data-layer]')];let center=181;if(foliage.length){const bounds=foliage.map(n=>n.getBBox());center=74+.48*(Math.min(...bounds.map(b=>b.y))+Math.max(...bounds.map(b=>b.y+b.height)))/2;}label.setAttribute('x',String(x));label.setAttribute('y',String(y+(center-362)*s));label.setAttribute('dominant-baseline','central');
    placed.push(best.rect);
   });
  }
