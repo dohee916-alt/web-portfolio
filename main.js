@@ -97,7 +97,7 @@ if(forest){
     const inner=document.createElementNS(svgNS,'g');inner.setAttribute('transform','translate(0 74) scale(.48)');
     for(const node of doc.documentElement.children){
      const copy=document.importNode(node,true);
-     if(copy.tagName.toLowerCase()==='defs'){const gradient=copy.querySelector('linearGradient');if(gradient)gradient.id='growthTrunk-'+i+'-'+j}
+     if(copy.tagName.toLowerCase()==='defs'){const gradient=copy.querySelector('linearGradient');if(gradient){gradient.id='growthTrunk-'+i+'-'+j;gradient.querySelectorAll('stop').forEach(stop=>stop.setAttribute('stop-color','currentColor'))}}
      if(copy.tagName.toLowerCase()==='path'){if(copy.getAttribute('fill')==='url(#growthTrunk)')copy.setAttribute('fill','url(#growthTrunk-'+i+'-'+j+')');else copy.removeAttribute('fill')}
      inner.append(copy);
     }
