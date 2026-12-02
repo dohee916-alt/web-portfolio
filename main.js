@@ -349,10 +349,10 @@ function drawCentralLeaf(s,m){
  const top=inkPoint(200,16),bottom=inkPoint(200,558);
  if(Math.hypot(bottom[0]-top[0],bottom[1]-top[1])>.01){
   const g=ctx.createLinearGradient(top[0],top[1],bottom[0],bottom[1]),stop=Math.max(0,Math.min(1,(348-.66*45-25)/542));
-  g.addColorStop(0,'rgba(43,64,43,0)');g.addColorStop(.24,'rgba(43,64,43,.008)');g.addColorStop(stop*.72,'rgba(43,64,43,.055)');g.addColorStop(stop*.90,'rgba(43,64,43,.28)');g.addColorStop(stop,'rgba(43,64,43,.82)');g.addColorStop(1,'#2b402b');
+  g.addColorStop(0,'rgba(32,58,40,0)');g.addColorStop(.24,'rgba(32,58,40,.008)');g.addColorStop(stop*.72,'rgba(32,58,40,.055)');g.addColorStop(stop*.90,'rgba(32,58,40,.28)');g.addColorStop(stop,'rgba(32,58,40,.82)');g.addColorStop(1,'#203a28');
   ctx.fillStyle=g;trace([centralTrunk]);ctx.fill();
  }
- ctx.fillStyle='#2b402b';trace(leaf);ctx.fill();ctx.restore();
+ ctx.fillStyle='#203a28';trace(leaf);ctx.fill();ctx.restore();
 }
 function opticalRender(m){
  // Render on the entire scene, not just the lower world layout box.
