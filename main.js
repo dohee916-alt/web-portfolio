@@ -620,8 +620,14 @@ const pageCache=new Map();
 function preparePage(i,pages=projectPages){
  const url=pages[i];if(!url)return Promise.reject(new Error('Missing page'));
  if(!pageCache.has(url)){
-  const img=new Image();img.src=url;
-  const ready=img.decode().then(()=>img).catch(err=>{pageCache.delete(url);throw err});
+  const img=new Image();
+  const ready=(async()=>{
+   if(url==='./assets/final/journey/01.png'){
+    const chunks=await Promise.all(Array.from({length:6},(_,j)=>fetch(url+'.part'+j).then(r=>{if(!r.ok)throw Error('Missing image part');return r.arrayBuffer()})));
+    img.src=URL.createObjectURL(new Blob(chunks,{type:'image/png'}));
+   }else img.src=url;
+   await img.decode();return img;
+  })().catch(err=>{pageCache.delete(url);throw err});
   pageCache.set(url,ready);
  }
  return pageCache.get(url);
