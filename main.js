@@ -377,7 +377,7 @@ function anchorAt(i,m,f=focus){
 }
 function backAt(m){
  const pad=Math.min(48,m.W*.16);
- const x=clamp(m.W*.5-1.65*m.trackStep,pad,m.W-pad);
+ const x=touchLayout()&&m.W<=700?m.W*.26:clamp(m.W*.5-1.65*m.trackStep,pad,m.W-pad);
  return {x,y:trackY(x,m)};
 }
 // Exact projection of the top midpoint for upright sheets; no iterative mesh calculations.
