@@ -109,7 +109,7 @@ window.PROJECTS = [
     "pages": [
       "./assets/final/echord/1.webp?v=final-20261203",
       "./assets/final/echord/2.webp?v=final-20261203",
-      "./assets/final/echord/3.webp?v=final-20261203",
+      "./assets/final/echord/3.webp?v=stakeholder-revised-20261203",
       "./assets/final/echord/4.webp?v=final-20261203",
       "./assets/final/echord/5.webp?v=final-20261203",
       "./assets/final/echord/6.webp?v=final-20261203"
