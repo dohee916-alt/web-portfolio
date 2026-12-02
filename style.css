@@ -298,7 +298,7 @@ body,button,input,select,textarea,svg text{font-family:'Maru Buri',serif}
 
 
 /* Independent contact: same ivory typography, a small botanical interaction. */
-header #contactOpen{margin-left:auto;color:var(--gallery-ivory,#f4eedc);font-size:12px;font-weight:400;letter-spacing:.04em;padding:6px 0;touch-action:manipulation}
+header #contactOpen{margin-left:auto;color:var(--gallery-ivory,#f4eedc);font-size:10px;font-weight:400;letter-spacing:.04em;padding:6px 0;touch-action:manipulation}
 header #contactOpen:hover{text-decoration:underline;text-underline-offset:5px}
 #contactSeed{position:absolute;z-index:500;transform:translateX(-100%);display:flex;align-items:center;gap:7px;padding:6px 0 6px 8px;color:var(--gallery-ivory,#f4eedc);font-size:11px;font-weight:400;cursor:pointer;touch-action:manipulation}
 #contactSeed[hidden]{display:none}
