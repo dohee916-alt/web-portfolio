@@ -177,14 +177,14 @@ if(forest){
   if(!W||!H)return;
   forestSvg.setAttribute('viewBox','0 0 '+W+' '+H);
   // Continuous interpolation between two asymmetric compositions, no breakpoint jump.
-  const t=ease(clamp((W/H-.60)/1.05));
+  const t=matchMedia('(pointer:coarse)').matches && W<H ? 0 : 1;
   const portrait=[{x:.19,y:.74,h:.35,alpha:.80},{x:.32,y:.31,h:.22,alpha:.80},{x:.83,y:.51,h:.27,alpha:.80},{x:.73,y:.92,h:.24,alpha:.80},{x:.66,y:.23,h:.15,alpha:.80}];
-  const landscape=[{x:.14,y:.84,h:.62,alpha:.80},{x:.29,y:.51,h:.35,alpha:.80},{x:.84,y:.64,h:.43,alpha:.80},{x:.72,y:.91,h:.34,alpha:.80},{x:.64,y:.35,h:.24,alpha:.80}];
+  const landscape=[{x:.14,y:.84,h:.70,alpha:.80},{x:.29,y:.51,h:.49,alpha:.80},{x:.84,y:.64,h:.55,alpha:.80},{x:.72,y:.91,h:.48,alpha:.80},{x:.64,y:.35,h:.34,alpha:.80}];
   trees.forEach((tree,i)=>{
    const fallback={x:.09+((i*157)%820)/1000,y:.78+(i%3)*.05,h:.26+(i%4)*.04,alpha:.38};
    const slot=({'My Journey':3,'라온이음':1,'EChORD':2,'Glow-I':0,'PRESCRIBED':4})[forestProjects[i]?.title]??i;
    const p=portrait[slot]||fallback,l=landscape[slot]||fallback;
-   const height=Math.min(H*mix(p.h,l.h,t),W*mix(.35,.29,t)*362/192);
+   const height=Math.min(H*mix(p.h,l.h,t),W*mix(.35,.34,t)*362/192);
    const scale=height/362,half=height*96/362+height*.025;
    const x=clamp(W*mix(p.x,l.x,t),half+8,W-half-8),y=H*(mix(p.y,l.y,t)-(forestProjects[i]?.id==='personal-history'?.065:0));
    tree.setAttribute('transform','translate('+x+' '+y+') scale('+scale+') translate(-96 -362)');
