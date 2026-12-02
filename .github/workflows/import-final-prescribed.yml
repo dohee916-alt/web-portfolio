@@ -1,0 +1,53 @@
+name: Import final PRESCRIBED pages
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-final-prescribed.yml']
+permissions:
+  contents: write
+concurrency:
+  group: final-portfolio-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve and verify final exports
+        run: |
+          mkdir -p /tmp/prescribed-final assets/final/prescribed
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/2a1506dd-cb40-4afd-ba48-4b62a529b49a.png' -o /tmp/prescribed-final/1.png
+          test "$(wc -c < /tmp/prescribed-final/1.png)" -eq 6378598
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/e93acb7d-af0c-402a-be63-7e4d8c8b0c8d.png' -o /tmp/prescribed-final/2.png
+          test "$(wc -c < /tmp/prescribed-final/2.png)" -eq 4316619
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/636eacc0-0feb-44cc-9a7e-d02b05a0f723.png' -o /tmp/prescribed-final/3.png
+          test "$(wc -c < /tmp/prescribed-final/3.png)" -eq 4175677
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/affa4a45-9672-4b56-8b56-d71218f541d1.png' -o /tmp/prescribed-final/4.png
+          test "$(wc -c < /tmp/prescribed-final/4.png)" -eq 5117121
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/4f38f661-18ad-4eae-8093-20efb1b4f434.png' -o /tmp/prescribed-final/5.png
+          test "$(wc -c < /tmp/prescribed-final/5.png)" -eq 4828038
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/e0bfe47e-6435-47a1-8e7d-49573cc9edb4.png' -o /tmp/prescribed-final/6.png
+          test "$(wc -c < /tmp/prescribed-final/6.png)" -eq 5232202
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/8709c33e-1989-4889-a55f-2e2790456375.png' -o /tmp/prescribed-final/7.png
+          test "$(wc -c < /tmp/prescribed-final/7.png)" -eq 6051349
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image, ImageChops
+          from pathlib import Path
+          for p in sorted(Path('/tmp/prescribed-final').glob('*.png')):
+              with Image.open(p) as im:
+                  assert im.size == (3840,2160), (p,im.size)
+                  im=im.convert('RGB')
+                  dest=Path('assets/final/prescribed')/(p.stem+'.webp')
+                  im.save(dest,lossless=True,method=6)
+                  with Image.open(dest) as out:
+                      assert ImageChops.difference(im,out.convert('RGB')).getbbox() is None
+          PY
+      - name: Commit verified images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/final/prescribed
+          git diff --cached --quiet || git commit -m "Import final PRESCRIBED 4K lossless pages"
+          git pull --rebase origin main
+          git push origin main
