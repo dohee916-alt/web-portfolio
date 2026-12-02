@@ -341,7 +341,21 @@ function opticalRender(m){
    ctx.fillStyle=g;const contact=p.growthContact;ctx.shadowColor=contact===undefined?'rgba(49,65,60,.09)':'rgba(25,48,34,'+mix(.20,.09,ease(contact))+')';ctx.shadowBlur=contact===undefined?8:mix(24,8,ease(contact));ctx.shadowOffsetY=contact===undefined?4:mix(13,4,ease(contact));ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
    ctx.save();sheetPath(s);ctx.clip();ctx.globalAlpha=p.opacity*.4;ctx.fillStyle=paperGrain;ctx.fillRect(0,-m.topInset,m.W,m.viewportH);ctx.restore();
    // Let the translucent paper fill define its silhouette, without a drawn outline.
-   if(growthActive&&phase==='intro'){const rank=N-1-s.i,words=['PORTFOLIO','ORTFOLIO','RTFOLIO','TFOLIO','FOLIO','FOLI:','FOLI:O','FOLI:ON'],five=['PORTFOLIO','RTFOLIO','FOLIO','FOLI:O','FOLI:ON'],word=forestProjects.length===5?five[rank]:words[Math.round(rank*7/Math.max(1,N-1))];if(word){const y=m.viewportH*.5-m.topInset;ctx.font='400 '+Math.max(13,m.w*.105)+'px Maru Buri, serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#315d44';const core=m.W*.5-ctx.measureText('FOLI:ON').width/2;const prefix=word.slice(0,word.indexOf('FOLI'));const x=core-ctx.measureText(prefix).width;const next=rank===N-1?0:ease(clamp((growthElapsed-(rank+1)*growthStep)/650));ctx.globalAlpha=p.opacity*growthFade*(1-.85*next);ctx.fillText(word,x,y);}}
+   if(growthActive&&phase==='intro'){
+    const rank=N-1-s.i,words=['PORTFOLIO','ORTFOLIO','RTFOLIO','TFOLIO','FOLIO','FOLI:','FOLI:O','FOLI:ON'],five=['PORTFOLIO','RTFOLIO','FOLIO','FOLI:O','FOLI:ON'],word=forestProjects.length===5?five[rank]:words[Math.round(rank*7/Math.max(1,N-1))];
+    if(word){
+     // Map the lettering from the paper's own local coordinate system onto its projected surface.
+     const bl=L[0],br=R[0],tl=L[L.length-1],tr=R[R.length-1];
+     const cx=(bl[0]+br[0]+tl[0]+tr[0])/4,cy=(bl[1]+br[1]+tl[1]+tr[1])/4;
+     const ax=(br[0]-bl[0]+tr[0]-tl[0])/(2*m.w),ay=(br[1]-bl[1]+tr[1]-tl[1])/(2*m.w);
+     const bx=(bl[0]-tl[0]+br[0]-tr[0])/(2*m.h),by=(bl[1]-tl[1]+br[1]-tr[1])/(2*m.h);
+     ctx.save();sheetPath(s);ctx.clip();ctx.transform(ax,ay,bx,by,cx,cy);
+     ctx.font='400 '+Math.max(13,m.w*.105)+'px Maru Buri, serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#315d44';
+     const core=-ctx.measureText('FOLI:ON').width/2,prefix=word.slice(0,word.indexOf('FOLI')),x=core-ctx.measureText(prefix).width;
+     const next=rank===N-1?0:ease(clamp((growthElapsed-(rank+1)*growthStep)/650));
+     ctx.globalAlpha=p.opacity*growthFade*(1-.85*next);ctx.fillText(word,x,0);ctx.restore();
+    }
+   }
    ctx.restore()
  }
  if(phase==='explore')softenOverlapSeams(m,dpr,w,h);
