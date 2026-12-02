@@ -462,6 +462,7 @@ function renderPanel(m,u){
  detail.style.setProperty('--page-clip-radius',mix(r,2,t)+'px');
  detail.style.setProperty('--reveal',String(ease(clamp((u-.76)/.24))));
  detail.classList.add('morphing');detail.classList.toggle('content-ready',u>=PUSH);detail.classList.toggle('visible',phase==='detail');
+ if(coverLinkLayer)coverLinkLayer.style.visibility=phase==='detail'?'visible':'hidden';
 }
 function between(a,b,t){const o={};for(const k in a)o[k]=mix(a[k],b[k],t);return o}
 function drawSheet(obj,p,m,i){const {card,strips}=obj;card.style.width=m.w+'px';card.style.height=m.h+'px';card.style.transform='translate3d('+ (p.x-m.w/2)+'px,'+(p.y-m.h)+'px,'+p.z+'px) rotateY('+p.ry+'deg) rotateZ('+p.rz+'deg) scale('+p.scale+')';card.style.opacity=p.opacity;card.style.zIndex=String(Math.round(100+p.z+(selected===i&&phase!=='explore'?500:0)));
@@ -632,7 +633,32 @@ function preparePage(i,pages=projectPages){
  }
  return pageCache.get(url);
 }
+const portfolioCoverLinks={"Glow-I":{"url":"https://d.exhibition.yonsei.ac.kr/bbs/board.php?bo_table=BD_2025&wr_id=3","label":"S-Awards 전시작 링크","right":340.26171875},"라온이음":{"url":"https://d.exhibition.yonsei.ac.kr/bbs/board.php?bo_table=ID_2025_2&wr_id=3","label":"S-Awards 전시작 링크","right":340.26171875},"PRESCRIBED":{"url":"https://dohee916-alt.github.io/DCD-Project-DHG/","label":"캠페인 링크","right":243.03515625}};
+let coverLinkLayer=null;
+function syncCoverLink(){
+ const media=$('raonSlide').parentElement;
+ if(!coverLinkLayer){
+  coverLinkLayer=document.createElement('div');
+  Object.assign(coverLinkLayer.style,{position:'absolute',inset:'0',zIndex:'4',pointerEvents:'none',transformOrigin:'center center'});
+  media.appendChild(coverLinkLayer);
+ }
+ const link=portfolioCoverLinks[readerTitle],active=!!link&&raonSlideIndex===0&&!slideBusy&&detail.classList.contains('slide-loaded');
+ const key=active?readerTitle:'';
+ if(coverLinkLayer.dataset.key!==key){
+  coverLinkLayer.replaceChildren();coverLinkLayer.dataset.key=key;
+  if(active){
+   const a=document.createElement('a');a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',link.label);
+   Object.assign(a.style,{position:'absolute',left:(152/1920*100)+'%',top:(873.06640625/1080*100)+'%',width:((link.right-152)/1920*100)+'%',height:((896.93359375-873.06640625)/1080*100)+'%',pointerEvents:'auto',cursor:'pointer',touchAction:'manipulation',background:'transparent'});
+   a.addEventListener('pointerdown',e=>e.stopPropagation());
+   a.addEventListener('click',e=>{e.stopPropagation();if(phase!=='detail'||slideBusy)e.preventDefault()});
+   coverLinkLayer.appendChild(a);
+  }
+ }
+ coverLinkLayer.style.transform=$('raonSlide').style.transform||'none';
+ coverLinkLayer.style.visibility=phase==='detail'?'visible':'hidden';
+}
 function updatePageNav(){
+ syncCoverLink();
  $('raonCount').textContent=String(raonSlideIndex+1).padStart(2,'0')+' / '+String(projectPages.length).padStart(2,'0');
  $('raonPrev').disabled=slideBusy||raonSlideIndex===0;
  $('raonNext').disabled=slideBusy||raonSlideIndex===projectPages.length-1;
@@ -756,6 +782,7 @@ function applyPageZoom(){
  pagePanY=clamp(pagePanY,-H*(pageZoom-1)/2,H*(pageZoom-1)/2);
  $('raonSlide').style.transform='translate('+pagePanX+'px,'+pagePanY+'px) scale('+pageZoom+')';
  pageMedia.classList.toggle('page-zoomed',pageZoom>1.001);
+ if(coverLinkLayer)coverLinkLayer.style.transform=$('raonSlide').style.transform;
 }
 function resetPageZoom(){pageZoom=1;pagePanX=pagePanY=0;pageTouches.clear();pageGesture=null;applyPageZoom()}
 function pagePoint(e){
