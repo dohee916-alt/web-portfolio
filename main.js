@@ -483,8 +483,8 @@ function frame(now){
   let p=introPose(i,m);
   if(phase==='animation'){
    if(i<N){
-    const fall=ease((time-i*FALL_STAGGER)/FALL_DURATION);
-    p.fall=fall;p.y+=p.fall*(N-1-i)*Math.min(2,14/Math.max(1,N-1));p.z+=p.fall*(N-1-i)*Math.min(3,21/Math.max(1,N-1));
+    const peel=N-1-i,fall=ease((time-peel*FALL_STAGGER)/FALL_DURATION);
+    p.fall=fall;p.y+=p.fall*i*Math.min(2,14/Math.max(1,N-1));p.z+=p.fall*i*Math.min(3,21/Math.max(1,N-1));
    }
    if(time>=LAUNCH_START){const t=clamp((time-LAUNCH_START)/1.35),q=ease(t);const dest=archivePose(i,m,focus,1);p=between(p,dest,q);p.y-=Math.sin(Math.PI*t)*m.H*.24;p.z+=Math.sin(Math.PI*t)*45}
   }else if(archive){
