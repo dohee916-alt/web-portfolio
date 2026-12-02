@@ -69,7 +69,7 @@ window.PROJECTS = [
   },
   {
     "year": "2026",
-    "title": "AI IMPACT MAP",
+    "title": "EChORD",
     "category": "Project",
     "description": "데이터기반통합디자인리서치에서 AI를 둘러싼 문제와 이해관계자의 관계를 분석하고 서비스의 방향과 UI/UX를 제안했다.",
     "color": "#b2c8ccad",
