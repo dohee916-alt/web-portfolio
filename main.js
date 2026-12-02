@@ -361,9 +361,9 @@ function opticalRender(m){
   ctx.save();ctx.globalAlpha=p.opacity;sheetPath(s);
    // One warm tracing-paper material in every view. Natural source-over overlap.
    const g=ctx.createLinearGradient(L[0][0],L[0][1],R[R.length-1][0],R[R.length-1][1]);
-   g.addColorStop(0,'rgba(253,252,245,.42)');
-   g.addColorStop(.48,'rgba(247,248,240,.34)');
-   g.addColorStop(1,'rgba(250,250,242,.39)');
+   g.addColorStop(0,'rgba(244,238,220,.32)');
+   g.addColorStop(.48,'rgba(244,238,220,.28)');
+   g.addColorStop(1,'rgba(244,238,220,.31)');
    ctx.fillStyle=g;ctx.shadowColor='rgba(24,46,34,.045)';ctx.shadowBlur=2;ctx.shadowOffsetY=1;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
    ctx.save();sheetPath(s);ctx.clip();ctx.globalAlpha=p.opacity*.055;ctx.fillStyle=paperGrain;ctx.fillRect(0,-m.topInset,m.W,m.viewportH);ctx.restore();
    
