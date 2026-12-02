@@ -337,9 +337,9 @@ function opticalRender(m){
  for(const s of silhouettes){const {p,L,R,poly}=s;if(p.opacity<.01)continue;
   ctx.save();ctx.globalAlpha=p.opacity;sheetPath(s);
    const g=ctx.createLinearGradient(L[0][0],L[0][1],R[R.length-1][0],R[R.length-1][1]);
-   g.addColorStop(0,'rgba(253,252,245,.52)');g.addColorStop(.28,'rgba(247,248,240,.38)');g.addColorStop(.72,'rgba(250,250,242,.42)');g.addColorStop(1,'rgba(238,243,234,.47)');
+   const translucent=phase==='intro';g.addColorStop(0,translucent?'rgba(253,252,245,.24)':'rgba(253,252,245,.52)');g.addColorStop(.28,translucent?'rgba(247,248,240,.16)':'rgba(247,248,240,.38)');g.addColorStop(.72,translucent?'rgba(250,250,242,.19)':'rgba(250,250,242,.42)');g.addColorStop(1,translucent?'rgba(238,243,234,.22)':'rgba(238,243,234,.47)');
    ctx.fillStyle=g;const contact=p.growthContact;ctx.shadowColor=contact===undefined?'rgba(49,65,60,.09)':'rgba(25,48,34,'+mix(.20,.09,ease(contact))+')';ctx.shadowBlur=contact===undefined?8:mix(24,8,ease(contact));ctx.shadowOffsetY=contact===undefined?4:mix(13,4,ease(contact));ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-   ctx.save();sheetPath(s);ctx.clip();ctx.globalAlpha=p.opacity*.4;ctx.fillStyle=paperGrain;ctx.fillRect(0,-m.topInset,m.W,m.viewportH);ctx.restore();
+   ctx.save();sheetPath(s);ctx.clip();ctx.globalAlpha=p.opacity*(phase==='intro'?.12:.4);ctx.fillStyle=paperGrain;ctx.fillRect(0,-m.topInset,m.W,m.viewportH);ctx.restore();
    // Let the translucent paper fill define its silhouette, without a drawn outline.
    if(growthActive&&phase==='intro'){
     const rank=N-1-s.i,words=['PORTFOLIO','ORTFOLIO','RTFOLIO','TFOLIO','FOLIO','FOLI:','FOLI:O','FOLI:ON'],five=['PORTFOLIO','RTFOLIO','FOLIO','FOLI:O','FOLI:ON'],word=forestProjects.length===5?five[rank]:words[Math.round(rank*7/Math.max(1,N-1))];
@@ -352,8 +352,7 @@ function opticalRender(m){
      ctx.save();sheetPath(s);ctx.clip();ctx.transform(ax,ay,bx,by,cx,cy);
      ctx.font='400 '+Math.max(13,m.w*.105)+'px Maru Buri, serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#315d44';
      const core=-ctx.measureText('FOLI:ON').width/2,prefix=word.slice(0,word.indexOf('FOLI')),x=core-ctx.measureText(prefix).width;
-     const next=rank===N-1?0:ease(clamp((growthElapsed-(rank+1)*growthStep)/650));
-     ctx.globalAlpha=p.opacity*growthFade*(1-.85*next);ctx.fillText(word,x,0);ctx.restore();
+     ctx.globalAlpha=p.opacity*growthFade;ctx.fillText(word,x,0);ctx.restore();
     }
    }
    ctx.restore()
