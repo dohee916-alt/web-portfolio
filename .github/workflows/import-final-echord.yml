@@ -1,0 +1,51 @@
+name: Import final EChORD pages
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-final-echord.yml']
+permissions:
+  contents: write
+concurrency:
+  group: final-portfolio-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve and verify final exports
+        run: |
+          mkdir -p /tmp/echord-final assets/final/echord
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/657d5171-0e83-4c66-bbca-cdc647d260c2.png' -o /tmp/echord-final/1.png
+          test "$(wc -c < /tmp/echord-final/1.png)" -eq 3846477
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/c0ff3c5a-5d17-4035-9533-b16e7fce3560.png' -o /tmp/echord-final/2.png
+          test "$(wc -c < /tmp/echord-final/2.png)" -eq 5795617
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/87cb4dcf-1fb8-4de7-8c8f-a0f5c05b384c.png' -o /tmp/echord-final/3.png
+          test "$(wc -c < /tmp/echord-final/3.png)" -eq 5270130
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/e3eede59-ad3a-46ab-a031-575b25293375.png' -o /tmp/echord-final/4.png
+          test "$(wc -c < /tmp/echord-final/4.png)" -eq 5610812
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/cd376b81-4f2f-4b60-a8ef-c4fdf0511f15.png' -o /tmp/echord-final/5.png
+          test "$(wc -c < /tmp/echord-final/5.png)" -eq 6211858
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/2f3cbdae-5b07-4c16-bef2-de0c466804d6.png' -o /tmp/echord-final/6.png
+          test "$(wc -c < /tmp/echord-final/6.png)" -eq 5853496
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image, ImageChops
+          from pathlib import Path
+          for p in sorted(Path('/tmp/echord-final').glob('*.png')):
+              with Image.open(p) as im:
+                  assert im.size == (3840,2160), (p,im.size)
+                  im=im.convert('RGB')
+                  dest=Path('assets/final/echord')/(p.stem+'.webp')
+                  im.save(dest,lossless=True,method=6)
+                  with Image.open(dest) as out:
+                      assert ImageChops.difference(im,out.convert('RGB')).getbbox() is None
+          PY
+      - name: Commit verified images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/final/echord
+          git diff --cached --quiet || git commit -m "Import final EChORD 4K lossless pages"
+          git pull --rebase origin main
+          git push origin main
