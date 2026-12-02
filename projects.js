@@ -127,7 +127,7 @@ window.PROJECTS = [
       "./assets/final/prescribed/2.webp?v=final-20261203",
       "./assets/final/prescribed/3.webp?v=final-20261203",
       "./assets/final/prescribed/4.webp?v=final-20261203",
-      "./assets/final/prescribed/5.webp?v=final-20261203",
+      "./assets/final/prescribed/5.webp?v=web-interaction-revised-20261203",
       "./assets/final/prescribed/6.webp?v=final-20261203",
       "./assets/final/prescribed/7.webp?v=final-20261203"
     ],
