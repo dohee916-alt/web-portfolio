@@ -1,0 +1,49 @@
+name: Import high-resolution Glow-I pages
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-glow-4k.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve and verify final exports
+        run: |
+          mkdir -p /tmp/glow4k assets/final/glow
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/8e4c55ab-2224-47c2-9754-969249ca556f.png' -o /tmp/glow4k/1.png
+          test "$(wc -c < /tmp/glow4k/1.png)" -eq 5241395
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/3f3e768b-dfce-4511-88f4-47775482f3c2.png' -o /tmp/glow4k/2.png
+          test "$(wc -c < /tmp/glow4k/2.png)" -eq 3829947
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/80852db9-2fb3-4016-a3f2-658a07119db7.png' -o /tmp/glow4k/3.png
+          test "$(wc -c < /tmp/glow4k/3.png)" -eq 3442723
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/2137726c-6bb9-4f84-b39a-94b796d0bd98.png' -o /tmp/glow4k/4.png
+          test "$(wc -c < /tmp/glow4k/4.png)" -eq 3940119
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/721703ed-8f74-4490-9519-96b19e71e9b8.png' -o /tmp/glow4k/5.png
+          test "$(wc -c < /tmp/glow4k/5.png)" -eq 4887417
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/66a0e3c9-9b06-4509-a13f-3153d43f9c01.png' -o /tmp/glow4k/6.png
+          test "$(wc -c < /tmp/glow4k/6.png)" -eq 6106620
+          curl --fail --location --retry 2 --max-time 90 --silent --show-error 'https://www.figma.com/api/mcp/asset/a9371c2e-2232-4d11-b636-5827cb330a55.png' -o /tmp/glow4k/7.png
+          test "$(wc -c < /tmp/glow4k/7.png)" -eq 7379805
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image, ImageChops
+          from pathlib import Path
+          for p in sorted(Path('/tmp/glow4k').glob('*.png')):
+              with Image.open(p) as im:
+                  assert im.size == (3840,2160), (p,im.size)
+                  im = im.convert('RGB')
+                  dest = Path('assets/final/glow') / (p.stem+'.webp')
+                  im.save(dest,lossless=True,method=6)
+                  with Image.open(dest) as out:
+                      assert ImageChops.difference(im,out.convert('RGB')).getbbox() is None
+          PY
+      - name: Commit verified images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/final/glow
+          git diff --cached --quiet || git commit -m "Import final Glow-I 4K lossless pages"
+          git push origin main
