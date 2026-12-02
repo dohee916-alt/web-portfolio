@@ -473,10 +473,10 @@ function settleTarget(v){const n=Math.round(v);return Math.abs(n-v)<.24?n:v}
 function frame(now){
  const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05),playDt=Math.min(elapsed,.15);last=now;const m=measure();if(phase==='explore'&&!drag&&Math.abs(velocity)>.015){target=clamp(target+velocity*dt,-1,N-1);velocity*=Math.exp(-dt*8);if(Math.abs(velocity)<.18||(target===-1&&velocity<0)||(target===N-1&&velocity>0)){velocity=0;target=settleTarget(target)}}if(phase==='explore'&&wheelAt){
  const idle=now-wheelAt;
- if(idle>150){
-  target=settleTarget(target);wheelAt=0;scrollSpeed=0;wheelDirection=0;
+ if(idle>170){
+  target=clamp(Math.round(target),-1,N-1);wheelAt=0;scrollSpeed=0;wheelDirection=0;wheelAxis=null;
  }
-}focus=mix(focus,target,1-Math.exp(-dt*(drag?35:22)));if(Math.abs(focus-target)<.001)focus=target;
+}focus=mix(focus,target,1-Math.exp(-dt*(drag?35:wheelAt?29:19)));if(Math.abs(focus-target)<.001)focus=target;
  if(phase==='animation'){
   if(returning){unfold=Math.max(0,unfold-dt/LAUNCH_END)}
   else{unfold=Math.min(1,unfold+playDt/(LAUNCH_END*1.5));unfoldTarget=1}
@@ -927,19 +927,21 @@ scene.addEventListener('wheel',e=>{
  const now=performance.now(),gap=now-lastWheel;lastWheel=now;
  if(returning||phase==='animation')return;
  if(phase==='explore'&&gate){if(gap<120)return;gate=false;}
- const gallery=phase==='explore';
- let delta=gallery?(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY):e.deltaY;
+ if(phase!=='explore'){
+  let delta=e.deltaY;if(e.deltaMode===1)delta*=16;if(e.deltaMode===2)delta*=innerHeight;
+  navigate(clamp(delta/105,-1.5,1.5),'y');return;
+ }
+ const fresh=!wheelAt||gap>170;
+ if(fresh){wheelAxis=null;velocity=0;scrollSpeed=0;}
+ if(!wheelAxis)wheelAxis=Math.abs(e.deltaX)>Math.abs(e.deltaY)?'x':'y';
+ let delta=wheelAxis==='x'?e.deltaX:e.deltaY;
+ if(!delta)return;
+ const discrete=e.deltaMode!==0||(Math.abs(delta)>=80&&Number.isInteger(delta)&&!e.deltaX);
  if(e.deltaMode===1)delta*=16;if(e.deltaMode===2)delta*=innerHeight;
- if(gallery){
-  if(!delta)return;
-  const direction=Math.sign(delta);
-  const fresh=!wheelAt||gap>190;
-  if(fresh){scrollSpeed=0;velocity=0;}
-  if(wheelDirection&&direction!==wheelDirection){target=focus;scrollSpeed=0}
-  wheelDirection=direction;
-  const units=clamp(delta/160,-1.5,1.5);
-  wheelAt=now;target=clamp(target+units,-1,N-1);
- }else navigate(clamp(delta/105,-1.5,1.5),'y');
+ const units=discrete?Math.sign(delta)*clamp(Math.abs(delta)/100,.55,1.25):clamp(delta/125,-1.25,1.25);
+ wheelDirection=Math.sign(delta);wheelAt=now;
+ // Preserve accumulated input on reversals, but bound the visual lag.
+ target=clamp(clamp(target+units,focus-1.35,focus+1.35),-1,N-1);
 },{passive:false});
 scene.addEventListener('pointerdown',e=>{
  // Touch gestures during the intro are owned exclusively by the touch handlers below.
