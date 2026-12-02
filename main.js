@@ -345,7 +345,7 @@ function drawCentralLeaf(s,m){
   ctx.save();shape([bl,tl,tr,br]);ctx.clip();ctx.transform(ax,ay,bx,by,cx,cy);
   ctx.translate(0,(j+.5)*stripH);ctx.scale(scale,scale);ctx.translate(-200,-558);
   ctx.globalAlpha=p.opacity*reveal;
-  {const g=ctx.createLinearGradient(0,19,0,558);g.addColorStop(0,'rgba(32,58,40,.03)');g.addColorStop(.65,'rgba(32,58,40,.25)');g.addColorStop(.78,'rgba(32,58,40,.9)');g.addColorStop(1,'#203a28');ctx.fillStyle=g;ctx.fill(new Path2D('M200 19 Q202 282 205 541 L212 558 H188 L195 541 Q198 282 200 19Z'));}
+  {const g=ctx.createLinearGradient(0,19,0,558);g.addColorStop(0,'rgba(32,58,40,.03)');g.addColorStop(.55,'rgba(32,58,40,.08)');g.addColorStop(.78,'rgba(32,58,40,.70)');g.addColorStop(1,'#203a28');ctx.fillStyle=g;ctx.fill(new Path2D('M200 19 Q201.2 282 203 541 L207.2 558 H192.8 L197 541 Q198.8 282 200 19Z'));}
   ctx.fillStyle='#203a28';ctx.fill(leaf);ctx.restore();
  }
 }
@@ -359,15 +359,18 @@ function opticalRender(m){
  silhouettes=poses.map((p,i)=>mesh(p,m,i)).sort((a,b)=>(a.p.z+(a.i===selected?500:0))-(b.p.z+(b.i===selected?500:0)));
  for(const s of silhouettes){const {p,L,R,poly}=s;if(p.opacity<.01)continue;
   ctx.save();ctx.globalAlpha=p.opacity;sheetPath(s);
+   // One warm tracing-paper material in every view. Natural source-over overlap.
    const g=ctx.createLinearGradient(L[0][0],L[0][1],R[R.length-1][0],R[R.length-1][1]);
-   const translucent=phase==='intro';g.addColorStop(0,translucent?'rgba(253,252,245,.24)':'rgba(253,252,245,.52)');g.addColorStop(.28,translucent?'rgba(247,248,240,.16)':'rgba(247,248,240,.38)');g.addColorStop(.72,translucent?'rgba(250,250,242,.19)':'rgba(250,250,242,.42)');g.addColorStop(1,translucent?'rgba(238,243,234,.22)':'rgba(238,243,234,.47)');
-   ctx.fillStyle=g;const contact=p.growthContact;ctx.shadowColor=contact===undefined?'rgba(49,65,60,.09)':'rgba(25,48,34,'+mix(.20,.09,ease(contact))+')';ctx.shadowBlur=contact===undefined?8:mix(24,8,ease(contact));ctx.shadowOffsetY=contact===undefined?4:mix(13,4,ease(contact));ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-   ctx.save();sheetPath(s);ctx.clip();ctx.globalAlpha=p.opacity*(phase==='intro'?.12:.4);ctx.fillStyle=paperGrain;ctx.fillRect(0,-m.topInset,m.W,m.viewportH);ctx.restore();
-   // Let the translucent paper fill define its silhouette, without a drawn outline.
+   g.addColorStop(0,'rgba(244,238,220,.32)');
+   g.addColorStop(.48,'rgba(244,238,220,.28)');
+   g.addColorStop(1,'rgba(244,238,220,.31)');
+   ctx.fillStyle=g;ctx.shadowColor='rgba(24,46,34,.045)';ctx.shadowBlur=2;ctx.shadowOffsetY=1;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+   ctx.save();sheetPath(s);ctx.clip();ctx.globalAlpha=p.opacity*.055;ctx.fillStyle=paperGrain;ctx.fillRect(0,-m.topInset,m.W,m.viewportH);ctx.restore();
+   if(L.length===2){sheetPath(s);ctx.globalAlpha=p.opacity;ctx.strokeStyle='rgba(244,238,220,.24)';ctx.lineWidth=.45;ctx.stroke();}
    drawCentralLeaf(s,m);
    ctx.restore()
  }
- if(phase==='explore')softenOverlapSeams(m,dpr,w,h);
+
 }
 function inside(x,y,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit}return hit}
 function pick(e){const r=root.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(let j=silhouettes.length-1;j>=0;j--){let s=silhouettes[j];if(s.p.opacity>.3&&inside(x,y,s.poly))return s.i}return -1}
