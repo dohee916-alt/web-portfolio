@@ -441,7 +441,7 @@ const actualMobileReader=()=>navigator.maxTouchPoints>0&&(/Android|iPhone|iPad|i
 let fullReader=false;
 function panelTarget(m){
  const W=m.W,H=m.viewportH,rotated=fullReader&&actualMobileReader()&&H>W;
- const pad=fullReader?0:clamp(W*.018,8,22);
+ const pad=fullReader?0:clamp(W*.018,8,22)*.5;
  const iw=fullReader?Math.min(rotated?H:W,(rotated?W:H)*16/9):Math.min(W*(mobile()?.92:.86)-2*pad,(H*.72-2*pad)*16/9);
  const w=iw+2*pad,h=iw*9/16+2*pad;
  detail.classList.toggle('mobile-rotated-reader',rotated);
