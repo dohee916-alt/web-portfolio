@@ -1,0 +1,57 @@
+name: Refresh revised portfolio pages
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/refresh-dec03-revised.yml']
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fLsS --retry 2 --max-time 120 'https://www.figma.com/api/mcp/asset/45d186ba-890b-4ddb-b075-daefc165ad62.png' -o /tmp/glow-1.png
+          test "$(wc -c < /tmp/glow-1.png)" -eq 5241395
+          curl -fLsS --retry 2 --max-time 120 'https://www.figma.com/api/mcp/asset/faf86715-7246-4e56-9e8f-4e7a7e8d2793.png' -o /tmp/glow-7.png
+          test "$(wc -c < /tmp/glow-7.png)" -eq 7379805
+          curl -fLsS --retry 2 --max-time 120 'https://www.figma.com/api/mcp/asset/57080b29-0795-4515-97c9-2fe9d278eaf5.png' -o /tmp/raon-1.png
+          test "$(wc -c < /tmp/raon-1.png)" -eq 8118775
+          curl -fLsS --retry 2 --max-time 120 'https://www.figma.com/api/mcp/asset/a0f661bc-c31f-42c3-8ccb-3af3865f53fe.png' -o /tmp/raon-5.png
+          test "$(wc -c < /tmp/raon-5.png)" -eq 9983111
+          curl -fLsS --retry 2 --max-time 120 'https://www.figma.com/api/mcp/asset/9ae5fc13-1eca-4daf-8398-362de5b6d24b.png' -o /tmp/raon-6.png
+          test "$(wc -c < /tmp/raon-6.png)" -eq 8507620
+          curl -fLsS --retry 2 --max-time 120 'https://www.figma.com/api/mcp/asset/c80b54b7-dfad-4051-b863-e4ca95737bcf.png' -o /tmp/echord-3.png
+          test "$(wc -c < /tmp/echord-3.png)" -eq 5261667
+          curl -fLsS --retry 2 --max-time 120 'https://www.figma.com/api/mcp/asset/b0de2534-2cc1-4803-b458-26843a377b7a.png' -o /tmp/prescribed-1.png
+          test "$(wc -c < /tmp/prescribed-1.png)" -eq 6378598
+          curl -fLsS --retry 2 --max-time 120 'https://www.figma.com/api/mcp/asset/61e491f4-b2b9-4f3b-9d1e-de30c9c021b7.png' -o /tmp/prescribed-5.png
+          test "$(wc -c < /tmp/prescribed-5.png)" -eq 4833586
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image, ImageChops
+          from pathlib import Path
+          import re
+          pairs=[["glow",1],["glow",7],["raon",1],["raon",5],["raon",6],["echord",3],["prescribed",1],["prescribed",5]]
+          for p,n in pairs:
+              im=Image.open(f'/tmp/{p}-{n}.png').convert('RGB')
+              assert im.size==(3840,2160),im.size
+              dest=f'assets/final/{p}/{n}.webp'
+              im.save(dest,lossless=True,method=6)
+              assert ImageChops.difference(im,Image.open(dest).convert('RGB')).getbbox() is None
+          f=Path('projects.js')
+          s=f.read_text()
+          for p,n in pairs:
+              base=f'./assets/final/{p}/{n}.webp'
+              s,count=re.subn(re.escape(base)+r'(?:\?[^"\x27]*)?',base+'?v=revised-20261203b',s)
+              assert count==1,(p,n,count)
+          f.write_text(s)
+          f=Path('index.html')
+          f.write_text(re.sub(r'projects\.js\?v=[^"]+','projects.js?v=revised-20261203b',f.read_text()))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/final projects.js index.html
+          git diff --cached --quiet || git commit -m 'Refresh eight revised portfolio pages'
+          git pull --rebase origin main
+          git push origin main
