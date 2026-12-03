@@ -742,3 +742,7 @@ header #fold:not(.mobile-fold) svg,header #foldEdge svg{visibility:hidden}
 #seedStage[data-growth=seed] .seed-core-halo{opacity:.10;transform:scale(.80);filter:none}
 #contactSeed:is(:hover,:focus-visible) #seedStage[data-growth=seed] .seed-halo{opacity:.38;transform:scale(1.02);filter:none}
 #contactSeed:is(:hover,:focus-visible) #seedStage[data-growth=seed] .seed-core-halo{opacity:.20;transform:scale(.95);filter:none}
+
+/* Match both header labels on the same typographic baseline. */
+header>span,header #contactOpen{font-size:inherit;font-weight:inherit;line-height:1.2;letter-spacing:inherit}
+header #contactOpen{padding:0;border:0}
